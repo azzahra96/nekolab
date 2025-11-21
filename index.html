@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nekolab - Character Creator</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #93c5fd;
+            --bg-light: #f0f9ff;
+            --bg-white: #ffffff;
+            --text-dark: #1e3a5f;
+            --text-muted: #64748b;
+            --shadow: 0 4px 20px rgba(59, 130, 246, 0.15);
+            --radius: 16px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--bg-light) 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+        }
+        .navbar {
+            background: var(--bg-white);
+            box-shadow: var(--shadow);
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar-brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-upload-label {
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-radius: 50%;
+        }
+        .logo-upload-label:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        .nav-logo-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-light);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary) !important;
+            text-decoration: none;
+        }
+        .main-container {
+            display: grid;
+            grid-template-columns: 320px 1fr 300px;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+            min-height: calc(100vh - 70px);
+        }
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .panel {
+            background: var(--bg-white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            overflow-y: auto;
+            max-height: calc(100vh - 110px);
+        }
+        .panel-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .canvas-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        #characterCanvas {
+            background: var(--bg-white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 1;
+        }
+        .tab-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+        .tab-btn {
+            padding: 8px 12px;
+            border: none;
+            background: var(--bg-light);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .tab-btn:hover, .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .option-group {
+            margin-bottom: 20px;
+        }
+        .option-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            display: block;
+        }
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .option-item {
+            aspect-ratio: 1;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            background: var(--bg-light);
+            font-size: 0.75rem;
+            text-align: center;
+            padding: 5px;
+        }
+        .option-item:hover { border-color: var(--primary-light); }
+        .option-item.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--primary-light) 0%, #dbeafe 100%);
+        }
+        .color-picker-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .color-picker {
+            width: 50px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            padding: 0;
+        }
+        .color-preview {
+            flex: 1;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+        }
+        .preset-colors {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .preset-color {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .preset-color:hover { transform: scale(1.1); }
+        .preset-color.selected { border-color: var(--primary-dark); }
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+        .btn-secondary-custom {
+            background: var(--bg-light);
+            border: 2px solid var(--primary-light);
+            color: var(--primary-dark);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .btn-secondary-custom:hover {
+            background: var(--primary-light);
+        }
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .pose-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .pose-item {
+            width: 70px;
+            height: 90px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            background: var(--bg-light);
+            font-size: 0.7rem;
+        }
+        .pose-item i { font-size: 1.5rem; margin-bottom: 5px; color: var(--primary); }
+        .pose-item:hover, .pose-item.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .layer-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: var(--bg-light);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .layer-item span { font-size: 0.85rem; }
+        .layer-controls button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 5px;
+        }
+        .layer-controls button:hover { color: var(--primary); }
+        .range-slider {
+            width: 100%;
+            margin: 10px 0;
+        }
+        .animation-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .anim-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        .anim-btn.play { background: #10b981; color: white; }
+        .anim-btn.stop { background: #ef4444; color: white; }
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        .custom-toast {
+            background: var(--primary);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .mobile-tabs {
+            display: none;
+            position: fixed;
+            bottom: 60px;
+            left: 0;
+            right: 0;
+            background: var(--bg-white);
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            padding: 10px;
+            z-index: 1000;
+        }
+        .app-footer {
+            background: var(--bg-white);
+            box-shadow: 0 -4px 20px rgba(59, 130, 246, 0.1);
+            padding: 15px 20px;
+            text-align: center;
+            margin-top: auto;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .footer-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+        }
+        .footer-name {
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        .footer-divider {
+            color: var(--primary-light);
+            display: none;
+        }
+        .footer-copyright {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        @media (min-width: 768px) {
+            .footer-divider { display: inline; }
+        }
+        @media (max-width: 1200px) {
+            .mobile-tabs { display: flex; justify-content: space-around; }
+            .panel { max-height: none; }
+            .panel.left-panel, .panel.right-panel { display: none; }
+            .panel.left-panel.mobile-active, .panel.right-panel.mobile-active { display: block; }
+            .main-container { padding-bottom: 140px; }
+            .app-footer { padding-bottom: 80px; }
+        }
+        .pattern-select {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .pattern-item {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .pattern-item.selected { border-color: var(--primary); }
+        .pattern-none { background: white; }
+        .pattern-stripe { background: repeating-linear-gradient(45deg, #fff, #fff 5px, #ddd 5px, #ddd 10px); }
+        .pattern-polka { background: radial-gradient(circle, #ddd 20%, transparent 20%); background-size: 10px 10px; }
+        .pattern-checker { background: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 50% / 10px 10px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+    <div class="navbar-brand-wrap">
+        <img id="navLogo" src="assets/fotologo.jpg" alt="Logo" class="nav-logo-img">
+        <a class="navbar-brand" href="#">Nekolab</a>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-outline-primary" onclick="savePreset()">
+            <i class="fas fa-save me-1"></i>Save
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="loadPreset()">
+            <i class="fas fa-folder-open me-1"></i>Load
+        </button>
+    </div>
+</nav>
+
+
+    <div class="main-container">
+        <div class="panel left-panel" id="leftPanel">
+            <div class="tab-nav">
+                <button class="tab-btn active" data-tab="face"><i class="fas fa-smile"></i>Face</button>
+                <button class="tab-btn" data-tab="hair"><i class="fas fa-cut"></i>Hair</button>
+                <button class="tab-btn" data-tab="clothes"><i class="fas fa-tshirt"></i>Clothes</button>
+                <button class="tab-btn" data-tab="accessories"><i class="fas fa-glasses"></i>Acc</button>
+            </div>
+
+            <div class="tab-content active" id="face">
+                <div class="option-group">
+                    <label class="option-label">Face Shape</label>
+                    <div class="option-grid" id="faceShapes">
+                        <div class="option-item selected" data-value="oval">Oval</div>
+                        <div class="option-item" data-value="round">Round</div>
+                        <div class="option-item" data-value="square">Square</div>
+                        <div class="option-item" data-value="heart">Heart</div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Skin Color</label>
+                    <div class="color-picker-wrap">
+                        <input type="color" class="color-picker" id="skinColor" value="#ffd5b5">
+                        <div class="color-preview" id="skinPreview" style="background:#ffd5b5"></div>
+                    </div>
+                    <div class="preset-colors" id="skinPresets"></div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Eye Style</label>
+                    <div class="option-grid" id="eyeStyles">
+                        <div class="option-item selected" data-value="normal">Normal</div>
+                        <div class="option-item" data-value="big">Big</div>
+                        <div class="option-item" data-value="cat">Cat</div>
+                        <div class="option-item" data-value="closed">Closed</div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Eye Color</label>
+                    <div class="color-picker-wrap">
+                        <input type="color" class="color-picker" id="eyeColor" value="#4a3728">
+                        <div class="color-preview" id="eyePreview" style="background:#4a3728"></div>
+                    </div>
+                    <div class="preset-colors" id="eyePresets"></div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Eyebrow Style</label>
+                    <div class="option-grid" id="eyebrowStyles">
+                        <div class="option-item selected" data-value="normal">Normal</div>
+                        <div class="option-item" data-value="thick">Thick</div>
+                        <div class="option-item" data-value="thin">Thin</div>
+                        <div class="option-item" data-value="angry">Angry</div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Nose Style</label>
+                    <div class="option-grid" id="noseStyles">
+                        <div class="option-item selected" data-value="small">Small</div>
+                        <div class="option-item" data-value="medium">Medium</div>
+                        <div class="option-item" data-value="pointed">Pointed</div>
+                        <div class="option-item" data-value="button">Button</div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Mouth Expression</label>
+                    <div class="option-grid" id="mouthStyles">
+                        <div class="option-item selected" data-value="smile">😊</div>
+                        <div class="option-item" data-value="neutral">😐</div>
+                        <div class="option-item" data-value="open">😃</div>
+                        <div class="option-item" data-value="sad">😢</div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Ear Style</label>
+                    <div class="option-grid" id="earStyles">
+                        <div class="option-item selected" data-value="normal">Normal</div>
+                        <div class="option-item" data-value="pointed">Pointed</div>
+                        <div class="option-item" data-value="small">Small</div>
+                        <div class="option-item" data-value="none">None</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="hair">
+                <div class="option-group">
+                    <label class="option-label">Hair Style</label>
+                    <div class="option-grid" id="hairStyles">
+                        <div class="option-item selected" data-value="short">Short</div>
+                        <div class="option-item" data-value="medium">Medium</div>
+                        <div class="option-item" data-value="long">Long</div>
+                        <div class="option-item" data-value="curly">Curly</div>
+                        <div class="option-item" data-value="ponytail">Ponytail</div>
+                        <div class="option-item" data-value="bun">Bun</div>
+                        <div class="option-item" data-value="spiky">Spiky</div>
+                        <div class="option-item" data-value="bald">Bald</div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Hair Color</label>
+                    <div class="color-picker-wrap">
+                        <input type="color" class="color-picker" id="hairColor" value="#2c1810">
+                        <div class="color-preview" id="hairPreview" style="background:#2c1810"></div>
+                    </div>
+                    <div class="preset-colors" id="hairPresets"></div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Bangs Style</label>
+                    <div class="option-grid" id="bangsStyles">
+                        <div class="option-item selected" data-value="none">None</div>
+                        <div class="option-item" data-value="straight">Straight</div>
+                        <div class="option-item" data-value="side">Side</div>
+                        <div class="option-item" data-value="curtain">Curtain</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="clothes">
+                <div class="option-group">
+                    <label class="option-label">Top</label>
+                    <div class="option-grid" id="topStyles">
+                        <div class="option-item selected" data-value="tshirt">T-Shirt</div>
+                        <div class="option-item" data-value="shirt">Shirt</div>
+                        <div class="option-item" data-value="hoodie">Hoodie</div>
+                        <div class="option-item" data-value="tank">Tank</div>
+                        <div class="option-item" data-value="sweater">Sweater</div>
+                        <div class="option-item" data-value="blazer">Blazer</div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Top Color</label>
+                    <div class="color-picker-wrap">
+                        <input type="color" class="color-picker" id="topColor" value="#3b82f6">
+                        <div class="color-preview" id="topPreview" style="background:#3b82f6"></div>
+                    </div>
+                    <div class="preset-colors" id="topPresets"></div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Top Pattern</label>
+                    <div class="pattern-select" id="topPattern">
+                        <div class="pattern-item pattern-none selected" data-value="none"></div>
+                        <div class="pattern-item pattern-stripe" data-value="stripe"></div>
+                        <div class="pattern-item pattern-polka" data-value="polka"></div>
+                        <div class="pattern-item pattern-checker" data-value="checker"></div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Bottom</label>
+                    <div class="option-grid" id="bottomStyles">
+                        <div class="option-item selected" data-value="pants">Pants</div>
+                        <div class="option-item" data-value="shorts">Shorts</div>
+                        <div class="option-item" data-value="skirt">Skirt</div>
+                        <div class="option-item" data-value="jeans">Jeans</div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Bottom Color</label>
+                    <div class="color-picker-wrap">
+                        <input type="color" class="color-picker" id="bottomColor" value="#1e3a5f">
+                        <div class="color-preview" id="bottomPreview" style="background:#1e3a5f"></div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Shoes</label>
+                    <div class="option-grid" id="shoeStyles">
+                        <div class="option-item selected" data-value="sneakers">Sneakers</div>
+                        <div class="option-item" data-value="boots">Boots</div>
+                        <div class="option-item" data-value="sandals">Sandals</div>
+                        <div class="option-item" data-value="heels">Heels</div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Shoes Color</label>
+                    <div class="color-picker-wrap">
+                        <input type="color" class="color-picker" id="shoeColor" value="#333333">
+                        <div class="color-preview" id="shoePreview" style="background:#333333"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="accessories">
+                <div class="option-group">
+                    <label class="option-label">Headwear</label>
+                    <div class="option-grid" id="headwearStyles">
+                        <div class="option-item selected" data-value="none">None</div>
+                        <div class="option-item" data-value="cap">Cap</div>
+                        <div class="option-item" data-value="beanie">Beanie</div>
+                        <div class="option-item" data-value="hijab">Hijab</div>
+                        <div class="option-item" data-value="bow">Bow</div>
+                        <div class="option-item" data-value="headband">Headband</div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Headwear Color</label>
+                    <div class="color-picker-wrap">
+                        <input type="color" class="color-picker" id="headwearColor" value="#e91e63">
+                        <div class="color-preview" id="headwearPreview" style="background:#e91e63"></div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Eyewear</label>
+                    <div class="option-grid" id="eyewearStyles">
+                        <div class="option-item selected" data-value="none">None</div>
+                        <div class="option-item" data-value="glasses">Glasses</div>
+                        <div class="option-item" data-value="sunglasses">Sunglass</div>
+                        <div class="option-item" data-value="round">Round</div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Eyewear Color</label>
+                    <div class="color-picker-wrap">
+                        <input type="color" class="color-picker" id="eyewearColor" value="#333333">
+                        <div class="color-preview" id="eyewearPreview" style="background:#333333"></div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Earrings</label>
+                    <div class="option-grid" id="earringStyles">
+                        <div class="option-item selected" data-value="none">None</div>
+                        <div class="option-item" data-value="stud">Stud</div>
+                        <div class="option-item" data-value="hoop">Hoop</div>
+                        <div class="option-item" data-value="drop">Drop</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <svg id="characterCanvas" viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="stripePattern" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)">
+                        <line x1="0" y1="0" x2="0" y2="8" stroke="#ffffff40" stroke-width="4"/>
+                    </pattern>
+                    <pattern id="polkaPattern" patternUnits="userSpaceOnUse" width="15" height="15">
+                        <circle cx="7.5" cy="7.5" r="3" fill="#ffffff40"/>
+                    </pattern>
+                    <pattern id="checkerPattern" patternUnits="userSpaceOnUse" width="16" height="16">
+                        <rect width="8" height="8" fill="#ffffff30"/>
+                        <rect x="8" y="8" width="8" height="8" fill="#ffffff30"/>
+                    </pattern>
+                    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#e0f2fe"/>
+                        <stop offset="100%" style="stop-color:#bae6fd"/>
+                    </linearGradient>
+                    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity="0.2"/>
+                    </filter>
+                </defs>
+                <rect id="bgRect" width="400" height="500" fill="url(#bgGradient)"/>
+                <g id="characterGroup" filter="url(#shadow)"></g>
+            </svg>
+            <div class="action-buttons mt-3">
+                <button class="btn-primary-custom" onclick="exportSVG()"><i class="fas fa-file-code me-2"></i>Export SVG</button>
+                <button class="btn-primary-custom" onclick="exportPNG()"><i class="fas fa-image me-2"></i>Export PNG</button>
+            </div>
+        </div>
+
+        <div class="panel right-panel" id="rightPanel">
+            <div class="panel-title"><i class="fas fa-running"></i>Pose & Animation</div>
+            <div class="option-group">
+                <label class="option-label">Pose</label>
+                <div class="pose-preview" id="poseOptions">
+                    <div class="pose-item selected" data-value="standing"><i class="fas fa-male"></i>Stand</div>
+                    <div class="pose-item" data-value="waving"><i class="fas fa-hand-paper"></i>Wave</div>
+                    <div class="pose-item" data-value="sitting"><i class="fas fa-chair"></i>Sit</div>
+                    <div class="pose-item" data-value="walking"><i class="fas fa-walking"></i>Walk</div>
+                </div>
+            </div>
+            <div class="animation-controls">
+                <button class="anim-btn play" onclick="playAnimation()"><i class="fas fa-play me-1"></i>Play</button>
+                <button class="anim-btn stop" onclick="stopAnimation()"><i class="fas fa-stop me-1"></i>Stop</button>
+            </div>
+
+            <div class="panel-title mt-4"><i class="fas fa-image"></i>Background</div>
+            <div class="option-group">
+                <label class="option-label">Style</label>
+                <div class="option-grid" id="bgStyles">
+                    <div class="option-item selected" data-value="gradient">Gradient</div>
+                    <div class="option-item" data-value="solid">Solid</div>
+                    <div class="option-item" data-value="pattern">Pattern</div>
+                    <div class="option-item" data-value="scene">Scene</div>
+                </div>
+            </div>
+            <div class="option-group">
+                <label class="option-label">Color 1</label>
+                <div class="color-picker-wrap">
+                    <input type="color" class="color-picker" id="bgColor1" value="#e0f2fe">
+                    <div class="color-preview" id="bgPreview1" style="background:#e0f2fe"></div>
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label class="option-label">Color 2</label>
+                    <div class="color-picker-wrap">
+                        <input type="color" class="color-picker" id="bgColor2" value="#bae6fd">
+                        <div class="color-preview" id="bgPreview2" style="background:#bae6fd"></div>
+                    </div>
+                </div>
+
+            <div class="panel-title mt-4"><i class="fas fa-layer-group"></i>Layers</div>
+            <div id="layerList">
+                <div class="layer-item"><span><i class="fas fa-eye me-2"></i>Hair</span><div class="layer-controls"><button onclick="toggleLayer('hair')"><i class="fas fa-eye"></i></button></div></div>
+                <div class="layer-item"><span><i class="fas fa-eye me-2"></i>Head</span><div class="layer-controls"><button onclick="toggleLayer('head')"><i class="fas fa-eye"></i></button></div></div>
+                <div class="layer-item"><span><i class="fas fa-eye me-2"></i>Body</span><div class="layer-controls"><button onclick="toggleLayer('body')"><i class="fas fa-eye"></i></button></div></div>
+                <div class="layer-item"><span><i class="fas fa-eye me-2"></i>Accessories</span><div class="layer-controls"><button onclick="toggleLayer('accessories')"><i class="fas fa-eye"></i></button></div></div>
+            </div>
+
+            <div class="panel-title mt-4"><i class="fas fa-undo"></i>Quick Actions</div>
+            <button class="btn-secondary-custom" onclick="randomize()"><i class="fas fa-random me-2"></i>Randomize</button>
+            <button class="btn-secondary-custom" onclick="resetCharacter()"><i class="fas fa-redo me-2"></i>Reset</button>
+            <button class="btn-secondary-custom" onclick="exportJSON()"><i class="fas fa-download me-2"></i>Export JSON</button>
+        </div>
+    </div>
+
+    <div class="mobile-tabs">
+        <button class="tab-btn" onclick="showMobilePanel('left')"><i class="fas fa-palette"></i></button>
+        <button class="tab-btn active" onclick="showMobilePanel('canvas')"><i class="fas fa-user"></i></button>
+        <button class="tab-btn" onclick="showMobilePanel('right')"><i class="fas fa-cog"></i></button>
+    </div>
+
+    <footer class="app-footer">
+        <div class="footer-content">
+            <div class="footer-info">
+                <span class="footer-name"><i class="fas fa-user-graduate me-2"></i>Azzahra Salwa Afifah</span>
+                <span class="footer-divider">|</span>
+                <span class="footer-nim"><i class="fas fa-id-card me-2"></i>NIM: 062302050</span>
+                <span class="footer-divider">|</span>
+                <span class="footer-prodi"><i class="fas fa-building me-2"></i>Bisnis Digital - Semester 5</span>
+            </div>
+            <div class="footer-copyright">
+                <i class="fas fa-cat me-1"></i> Nekolab &copy; 2024
+            </div>
+        </div>
+    </footer>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        const state = {
+            face: { shape: 'oval', skinColor: '#ffd5b5' },
+            eyes: { style: 'normal', color: '#4a3728' },
+            eyebrows: { style: 'normal' },
+            nose: { style: 'small' },
+            mouth: { style: 'smile' },
+            ears: { style: 'normal' },
+            hair: { style: 'short', color: '#2c1810', bangs: 'none' },
+            top: { style: 'tshirt', color: '#3b82f6', pattern: 'none' },
+            bottom: { style: 'pants', color: '#1e3a5f' },
+            shoes: { style: 'sneakers', color: '#333333' },
+            headwear: { style: 'none', color: '#e91e63' },
+            eyewear: { style: 'none', color: '#333333' },
+            earrings: { style: 'none' },
+            pose: 'standing',
+            background: { style: 'gradient', color1: '#e0f2fe', color2: '#bae6fd' },
+            layers: { hair: true, head: true, body: true, accessories: true },
+            animation: null
+        };
+
+        const skinColors = ['#ffebd6', '#ffd5b5', '#e8b88a', '#d4956a', '#a86b4d', '#6b4226'];
+        const eyeColors = ['#4a3728', '#1a73e8', '#2e7d32', '#6d4c41', '#9c27b0', '#00bcd4'];
+        const hairColors = ['#2c1810', '#4a3728', '#8b4513', '#daa520', '#ff6b35', '#e91e63', '#9c27b0', '#607d8b'];
+        const topColors = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#ffffff', '#1f2937'];
+
+        function initPresets() {
+            createPresets('skinPresets', skinColors, 'skinColor', 'skinPreview');
+            createPresets('eyePresets', eyeColors, 'eyeColor', 'eyePreview');
+            createPresets('hairPresets', hairColors, 'hairColor', 'hairPreview');
+            createPresets('topPresets', topColors, 'topColor', 'topPreview');
+        }
+
+        function createPresets(containerId, colors, inputId, previewId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = '';
+            colors.forEach(color => {
+                const div = document.createElement('div');
+                div.className = 'preset-color';
+                div.style.background = color;
+                div.onclick = () => {
+                    document.getElementById(inputId).value = color;
+                    document.getElementById(previewId).style.background = color;
+                    updateStateFromInput(inputId, color);
+                    render();
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function updateStateFromInput(inputId, value) {
+            const mapping = {
+                skinColor: () => state.face.skinColor = value,
+                eyeColor: () => state.eyes.color = value,
+                hairColor: () => state.hair.color = value,
+                topColor: () => state.top.color = value,
+                bottomColor: () => state.bottom.color = value,
+                shoeColor: () => state.shoes.color = value,
+                headwearColor: () => state.headwear.color = value,
+                eyewearColor: () => state.eyewear.color = value,
+                bgColor1: () => state.background.color1 = value,
+                bgColor2: () => state.background.color2 = value
+            };
+            if (mapping[inputId]) mapping[inputId]();
+        }
+
+        function initTabs() {
+            document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+                btn.onclick = () => {
+                    document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById(btn.dataset.tab).classList.add('active');
+                };
+            });
+        }
+
+        function initOptions() {
+            const optionMappings = [
+                { id: 'faceShapes', update: v => state.face.shape = v },
+                { id: 'eyeStyles', update: v => state.eyes.style = v },
+                { id: 'eyebrowStyles', update: v => state.eyebrows.style = v },
+                { id: 'noseStyles', update: v => state.nose.style = v },
+                { id: 'mouthStyles', update: v => state.mouth.style = v },
+                { id: 'earStyles', update: v => state.ears.style = v },
+                { id: 'hairStyles', update: v => state.hair.style = v },
+                { id: 'bangsStyles', update: v => state.hair.bangs = v },
+                { id: 'topStyles', update: v => state.top.style = v },
+                { id: 'topPattern', update: v => state.top.pattern = v },
+                { id: 'bottomStyles', update: v => state.bottom.style = v },
+                { id: 'shoeStyles', update: v => state.shoes.style = v },
+                { id: 'headwearStyles', update: v => state.headwear.style = v },
+                { id: 'eyewearStyles', update: v => state.eyewear.style = v },
+                { id: 'earringStyles', update: v => state.earrings.style = v },
+                { id: 'poseOptions', update: v => state.pose = v },
+                { id: 'bgStyles', update: v => state.background.style = v }
+            ];
+            optionMappings.forEach(({ id, update }) => {
+                const container = document.getElementById(id);
+                if (!container) return;
+                container.querySelectorAll('.option-item, .pose-item, .pattern-item').forEach(item => {
+                    item.onclick = () => {
+                        container.querySelectorAll('.option-item, .pose-item, .pattern-item').forEach(i => i.classList.remove('selected'));
+                        item.classList.add('selected');
+                        update(item.dataset.value);
+                        render();
+                    };
+                });
+            });
+        }
+
+        function initColorPickers() {
+            const pickers = ['skinColor', 'eyeColor', 'hairColor', 'topColor', 'bottomColor', 'shoeColor', 'headwearColor', 'eyewearColor', 'bgColor1', 'bgColor2'];
+            pickers.forEach(id => {
+                const picker = document.getElementById(id);
+                if (!picker) return;
+                picker.oninput = (e) => {
+                    const preview = document.getElementById(id.replace('Color', 'Preview').replace('bg', 'bgPreview'));
+                    if (preview) preview.style.background = e.target.value;
+                    updateStateFromInput(id, e.target.value);
+                    render();
+                };
+            });
+        }
+
+        function render() {
+            const svg = document.getElementById('characterGroup');
+            svg.innerHTML = '';
+            renderBackground();
+            if (state.layers.body) renderBody();
+            if (state.layers.head) renderHead();
+            if (state.layers.hair) renderHair();
+            if (state.layers.accessories) renderAccessories();
+        }
+
+        function renderBackground() {
+            const bgRect = document.getElementById('bgRect');
+            const { style, color1, color2 } = state.background;
+            if (style === 'solid') {
+                bgRect.setAttribute('fill', color1);
+            } else if (style === 'gradient') {
+                document.querySelector('#bgGradient stop:first-child').style.stopColor = color1;
+                document.querySelector('#bgGradient stop:last-child').style.stopColor = color2;
+                bgRect.setAttribute('fill', 'url(#bgGradient)');
+            } else if (style === 'pattern') {
+                bgRect.setAttribute('fill', color1);
+            } else if (style === 'scene') {
+                bgRect.setAttribute('fill', 'url(#bgGradient)');
+            }
+        }
+
+        function renderBody() {
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.id = 'bodyLayer';
+            const poseOffsets = { standing: 0, waving: 0, sitting: 30, walking: -5 };
+            const yOffset = poseOffsets[state.pose] || 0;
+
+            // Legs
+            const legColor = state.bottom.color;
+            const shoeColor = state.shoes.color;
+            if (state.pose === 'sitting') {
+                g.innerHTML += `<path d="M160 380 Q160 420 180 420 L220 420 Q240 420 240 380" fill="${legColor}"/>`;
+                g.innerHTML += `<ellipse cx="180" cy="425" rx="20" ry="10" fill="${shoeColor}"/>`;
+                g.innerHTML += `<ellipse cx="220" cy="425" rx="20" ry="10" fill="${shoeColor}"/>`;
+            } else if (state.pose === 'walking') {
+                g.innerHTML += `<path d="M170 350 L160 430 L180 430 L185 355" fill="${legColor}"/>`;
+                g.innerHTML += `<path d="M210 350 L230 420 L250 420 L225 355" fill="${legColor}"/>`;
+                g.innerHTML += `<ellipse cx="170" cy="435" rx="18" ry="10" fill="${shoeColor}"/>`;
+                g.innerHTML += `<ellipse cx="240" cy="425" rx="18" ry="10" fill="${shoeColor}"/>`;
+            } else {
+                g.innerHTML += `<rect x="165" y="350" width="30" height="90" rx="8" fill="${legColor}"/>`;
+                g.innerHTML += `<rect x="205" y="350" width="30" height="90" rx="8" fill="${legColor}"/>`;
+                g.innerHTML += `<ellipse cx="180" cy="445" rx="20" ry="12" fill="${shoeColor}"/>`;
+                g.innerHTML += `<ellipse cx="220" cy="445" rx="20" ry="12" fill="${shoeColor}"/>`;
+            }
+
+            // Torso
+            const topColor = state.top.color;
+            let patternFill = '';
+            if (state.top.pattern === 'stripe') patternFill = 'url(#stripePattern)';
+            else if (state.top.pattern === 'polka') patternFill = 'url(#polkaPattern)';
+            else if (state.top.pattern === 'checker') patternFill = 'url(#checkerPattern)';
+
+            const topShapes = {
+                tshirt: `<path d="M140 220 L130 280 L140 360 L260 360 L270 280 L260 220 L230 200 L170 200 Z" fill="${topColor}"/>`,
+                shirt: `<path d="M140 220 L125 280 L135 365 L265 365 L275 280 L260 220 L230 200 L170 200 Z" fill="${topColor}"/><line x1="200" y1="200" x2="200" y2="360" stroke="#00000020" stroke-width="2"/>`,
+                hoodie: `<path d="M135 220 L120 290 L135 365 L265 365 L280 290 L265 220 L230 200 L170 200 Z" fill="${topColor}"/><ellipse cx="200" cy="280" rx="30" ry="15" fill="#00000015"/>`,
+                tank: `<path d="M155 220 L150 360 L250 360 L245 220 L220 200 L180 200 Z" fill="${topColor}"/>`,
+                sweater: `<path d="M130 220 L115 290 L130 370 L270 370 L285 290 L270 220 L230 200 L170 200 Z" fill="${topColor}"/><path d="M130 280 L270 280" stroke="#00000015" stroke-width="3"/>`,
+                blazer: `<path d="M135 220 L120 290 L135 365 L265 365 L280 290 L265 220 L230 200 L170 200 Z" fill="${topColor}"/><path d="M170 200 L200 280 L230 200" fill="#00000020"/>`
+            };
+            g.innerHTML += topShapes[state.top.style] || topShapes.tshirt;
+            if (patternFill) {
+                g.innerHTML += `<path d="M140 220 L130 280 L140 360 L260 360 L270 280 L260 220 L230 200 L170 200 Z" fill="${patternFill}"/>`;
+            }
+
+            // Arms
+            if (state.pose === 'waving') {
+                g.innerHTML += `<path d="M260 220 Q300 200 310 150" stroke="${state.face.skinColor}" stroke-width="25" stroke-linecap="round" fill="none"/>`;
+                g.innerHTML += `<circle cx="310" cy="140" r="15" fill="${state.face.skinColor}"/>`;
+                g.innerHTML += `<path d="M140 220 Q100 260 95 320" stroke="${state.face.skinColor}" stroke-width="25" stroke-linecap="round" fill="none"/>`;
+                g.innerHTML += `<circle cx="95" cy="325" r="15" fill="${state.face.skinColor}"/>`;
+            } else {
+                g.innerHTML += `<path d="M260 220 Q280 280 270 340" stroke="${state.face.skinColor}" stroke-width="25" stroke-linecap="round" fill="none"/>`;
+                g.innerHTML += `<circle cx="270" cy="345" r="15" fill="${state.face.skinColor}"/>`;
+                g.innerHTML += `<path d="M140 220 Q120 280 130 340" stroke="${state.face.skinColor}" stroke-width="25" stroke-linecap="round" fill="none"/>`;
+                g.innerHTML += `<circle cx="130" cy="345" r="15" fill="${state.face.skinColor}"/>`;
+            }
+
+            document.getElementById('characterGroup').appendChild(g);
+        }
+
+        function renderHead() {
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.id = 'headLayer';
+            const skinColor = state.face.skinColor;
+            const faceShapes = {
+                oval: `<ellipse cx="200" cy="130" rx="70" ry="85" fill="${skinColor}"/>`,
+                round: `<circle cx="200" cy="130" r="80" fill="${skinColor}"/>`,
+                square: `<rect x="130" y="55" width="140" height="150" rx="20" fill="${skinColor}"/>`,
+                heart: `<path d="M200 210 Q130 160 130 100 Q130 50 170 50 Q200 50 200 80 Q200 50 230 50 Q270 50 270 100 Q270 160 200 210" fill="${skinColor}"/>`
+            };
+            
+            // Neck
+            g.innerHTML += `<rect x="175" y="190" width="50" height="40" fill="${skinColor}"/>`;
+            
+            // Ears
+            if (state.ears.style !== 'none') {
+                const earShapes = {
+                    normal: `<ellipse cx="125" cy="130" rx="12" ry="20" fill="${skinColor}"/><ellipse cx="275" cy="130" rx="12" ry="20" fill="${skinColor}"/>`,
+                    pointed: `<path d="M125 150 Q115 130 125 100 Q130 120 125 150" fill="${skinColor}"/><path d="M275 150 Q285 130 275 100 Q270 120 275 150" fill="${skinColor}"/>`,
+                    small: `<ellipse cx="128" cy="130" rx="8" ry="12" fill="${skinColor}"/><ellipse cx="272" cy="130" rx="8" ry="12" fill="${skinColor}"/>`
+                };
+                g.innerHTML += earShapes[state.ears.style] || earShapes.normal;
+            }
+
+            // Face shape
+            g.innerHTML += faceShapes[state.face.shape] || faceShapes.oval;
+
+            // Eyes
+            const eyeColor = state.eyes.color;
+            const eyeStyles = {
+                normal: `<ellipse cx="170" cy="125" rx="18" ry="20" fill="white"/><ellipse cx="230" cy="125" rx="18" ry="20" fill="white"/><circle cx="172" cy="127" r="10" fill="${eyeColor}"/><circle cx="232" cy="127" r="10" fill="${eyeColor}"/><circle cx="175" cy="123" r="4" fill="white"/><circle cx="235" cy="123" r="4" fill="white"/>`,
+                big: `<ellipse cx="168" cy="125" rx="25" ry="28" fill="white"/><ellipse cx="232" cy="125" rx="25" ry="28" fill="white"/><circle cx="170" cy="128" r="14" fill="${eyeColor}"/><circle cx="234" cy="128" r="14" fill="${eyeColor}"/><circle cx="175" cy="122" r="5" fill="white"/><circle cx="239" cy="122" r="5" fill="white"/>`,
+                cat: `<path d="M150 125 Q170 115 190 125 Q170 135 150 125" fill="white"/><path d="M210 125 Q230 115 250 125 Q230 135 210 125" fill="white"/><ellipse cx="170" cy="125" rx="8" ry="12" fill="${eyeColor}"/><ellipse cx="230" cy="125" rx="8" ry="12" fill="${eyeColor}"/>`,
+                closed: `<path d="M152 125 Q170 135 188 125" stroke="${eyeColor}" stroke-width="3" fill="none"/><path d="M212 125 Q230 135 248 125" stroke="${eyeColor}" stroke-width="3" fill="none"/>`
+            };
+            g.innerHTML += eyeStyles[state.eyes.style] || eyeStyles.normal;
+
+            // Eyebrows
+            const browColor = state.hair.color;
+            const eyebrowStyles = {
+                normal: `<path d="M152 100 Q170 95 188 100" stroke="${browColor}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M212 100 Q230 95 248 100" stroke="${browColor}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+                thick: `<path d="M150 100 Q170 92 190 100" stroke="${browColor}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M210 100 Q230 92 250 100" stroke="${browColor}" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+                thin: `<path d="M155 102 Q170 98 185 102" stroke="${browColor}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M215 102 Q230 98 245 102" stroke="${browColor}" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+                angry: `<path d="M152 105 Q170 95 188 100" stroke="${browColor}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M212 100 Q230 95 248 105" stroke="${browColor}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+            };
+            g.innerHTML += eyebrowStyles[state.eyebrows.style] || eyebrowStyles.normal;
+
+            // Nose
+            const noseStyles = {
+                small: `<circle cx="200" cy="145" r="5" fill="#00000015"/>`,
+                medium: `<path d="M200 135 L195 155 Q200 160 205 155 Z" fill="#00000015"/>`,
+                pointed: `<path d="M200 130 L193 155 L207 155 Z" fill="#00000015"/>`,
+                button: `<ellipse cx="200" cy="150" rx="8" ry="6" fill="#00000015"/>`
+            };
+            g.innerHTML += noseStyles[state.nose.style] || noseStyles.small;
+
+            // Mouth
+            const mouthStyles = {
+                smile: `<path d="M180 170 Q200 190 220 170" stroke="#d4736a" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+                neutral: `<line x1="180" y1="175" x2="220" y2="175" stroke="#d4736a" stroke-width="4" stroke-linecap="round"/>`,
+                open: `<ellipse cx="200" cy="175" rx="20" ry="15" fill="#8b0000"/><ellipse cx="200" cy="182" rx="12" ry="6" fill="#ff6b6b"/>`,
+                sad: `<path d="M180 180 Q200 165 220 180" stroke="#d4736a" stroke-width="4" fill="none" stroke-linecap="round"/>`
+            };
+            g.innerHTML += mouthStyles[state.mouth.style] || mouthStyles.smile;
+
+            document.getElementById('characterGroup').appendChild(g);
+        }
+
+        function renderHair() {
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.id = 'hairLayer';
+            const hairColor = state.hair.color;
+
+            if (state.hair.style !== 'bald') {
+                const hairStyles = {
+                    short: `<path d="M130 130 Q130 40 200 35 Q270 40 270 130 Q260 80 200 75 Q140 80 130 130" fill="${hairColor}"/>`,
+                    medium: `<path d="M125 130 Q120 30 200 25 Q280 30 275 130 L275 180 Q260 140 200 140 Q140 140 125 180 Z" fill="${hairColor}"/>`,
+                    long: `<path d="M120 130 Q115 25 200 20 Q285 25 280 130 L285 280 Q270 250 250 280 L250 130 Q240 100 200 95 Q160 100 150 130 L150 280 Q130 250 115 280 Z" fill="${hairColor}"/>`,
+                    curly: `<path d="M125 130 Q115 30 200 25 Q285 30 275 130" fill="${hairColor}"/><circle cx="130" cy="80" r="20" fill="${hairColor}"/><circle cx="150" cy="55" r="22" fill="${hairColor}"/><circle cx="180" cy="40" r="20" fill="${hairColor}"/><circle cx="220" cy="40" r="20" fill="${hairColor}"/><circle cx="250" cy="55" r="22" fill="${hairColor}"/><circle cx="270" cy="80" r="20" fill="${hairColor}"/>`,
+                    ponytail: `<path d="M130 130 Q125 40 200 35 Q275 40 270 130 Q260 85 200 80 Q140 85 130 130" fill="${hairColor}"/><ellipse cx="200" cy="30" rx="25" ry="15" fill="${hairColor}"/><path d="M200 35 Q220 35 225 100 Q220 180 200 200 Q180 180 175 100 Q180 35 200 35" fill="${hairColor}"/>`,
+                    bun: `<path d="M130 130 Q125 40 200 35 Q275 40 270 130 Q260 85 200 80 Q140 85 130 130" fill="${hairColor}"/><circle cx="200" cy="25" r="30" fill="${hairColor}"/>`,
+                    spiky: `<path d="M130 130 L140 50 L160 90 L175 30 L200 70 L225 30 L240 90 L260 50 L270 130 Q260 85 200 80 Q140 85 130 130" fill="${hairColor}"/>`
+                };
+                g.innerHTML += hairStyles[state.hair.style] || hairStyles.short;
+
+                // Bangs
+                const bangsStyles = {
+                    straight: `<path d="M140 70 L140 115 L260 115 L260 70 Q200 80 140 70" fill="${hairColor}"/>`,
+                    side: `<path d="M135 70 Q140 110 180 115 L140 115 L135 70" fill="${hairColor}"/>`,
+                    curtain: `<path d="M140 70 Q150 100 170 110 L140 115 Z" fill="${hairColor}"/><path d="M260 70 Q250 100 230 110 L260 115 Z" fill="${hairColor}"/>`
+                };
+                if (state.hair.bangs !== 'none') {
+                    g.innerHTML += bangsStyles[state.hair.bangs] || '';
+                }
+            }
+
+            document.getElementById('characterGroup').appendChild(g);
+        }
+
+        function renderAccessories() {
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.id = 'accessoriesLayer';
+
+            // Headwear
+            const hwColor = state.headwear.color;
+            const headwearStyles = {
+                cap: `<path d="M125 90 Q130 50 200 45 Q270 50 275 90 L280 100 L120 100 Z" fill="${hwColor}"/><rect x="115" y="95" width="170" height="15" rx="3" fill="${hwColor}"/><rect x="200" y="85" width="85" height="12" rx="2" fill="${hwColor}"/>`,
+                beanie: `<path d="M130 105 Q125 40 200 30 Q275 40 270 105" fill="${hwColor}"/><ellipse cx="200" cy="105" rx="75" ry="10" fill="${hwColor}"/><circle cx="200" cy="25" r="12" fill="${hwColor}"/>`,
+                hijab: `<path d="M115 120 Q110 50 200 40 Q290 50 285 120 L290 280 Q250 250 200 250 Q150 250 110 280 Z" fill="${hwColor}"/><ellipse cx="200" cy="130" rx="75" ry="90" fill="${hwColor}"/><ellipse cx="200" cy="130" rx="65" ry="80" fill="${state.face.skinColor}"/>`,
+                bow: `<path d="M200 35 L170 20 Q150 35 170 50 L200 35 L230 20 Q250 35 230 50 Z" fill="${hwColor}"/><circle cx="200" cy="35" r="8" fill="${hwColor}"/>`,
+                headband: `<rect x="130" y="60" width="140" height="12" rx="6" fill="${hwColor}"/>`
+            };
+            if (state.headwear.style !== 'none') {
+                g.innerHTML += headwearStyles[state.headwear.style] || '';
+            }
+
+            // Eyewear
+            const ewColor = state.eyewear.color;
+            const eyewearStyles = {
+                glasses: `<rect x="148" y="112" width="44" height="32" rx="5" fill="none" stroke="${ewColor}" stroke-width="3"/><rect x="208" y="112" width="44" height="32" rx="5" fill="none" stroke="${ewColor}" stroke-width="3"/><line x1="192" y1="125" x2="208" y2="125" stroke="${ewColor}" stroke-width="3"/><line x1="148" y1="125" x2="130" y2="118" stroke="${ewColor}" stroke-width="2"/><line x1="252" y1="125" x2="270" y2="118" stroke="${ewColor}" stroke-width="2"/>`,
+                sunglasses: `<path d="M145 115 L145 145 Q170 150 195 145 L195 115 Q170 110 145 115" fill="#333" stroke="${ewColor}" stroke-width="2"/><path d="M205 115 L205 145 Q230 150 255 145 L255 115 Q230 110 205 115" fill="#333" stroke="${ewColor}" stroke-width="2"/><line x1="195" y1="125" x2="205" y2="125" stroke="${ewColor}" stroke-width="3"/><line x1="145" y1="120" x2="125" y2="115" stroke="${ewColor}" stroke-width="2"/><line x1="255" y1="120" x2="275" y2="115" stroke="${ewColor}" stroke-width="2"/>`,
+                round: `<circle cx="170" cy="125" r="22" fill="none" stroke="${ewColor}" stroke-width="3"/><circle cx="230" cy="125" r="22" fill="none" stroke="${ewColor}" stroke-width="3"/><line x1="192" y1="125" x2="208" y2="125" stroke="${ewColor}" stroke-width="3"/><line x1="148" y1="125" x2="125" y2="118" stroke="${ewColor}" stroke-width="2"/><line x1="252" y1="125" x2="275" y2="118" stroke="${ewColor}" stroke-width="2"/>`
+            };
+            if (state.eyewear.style !== 'none') {
+                g.innerHTML += eyewearStyles[state.eyewear.style] || '';
+            }
+
+            // Earrings
+            const earringStyles = {
+                stud: `<circle cx="125" cy="145" r="5" fill="#ffd700"/><circle cx="275" cy="145" r="5" fill="#ffd700"/>`,
+                hoop: `<circle cx="122" cy="150" r="10" fill="none" stroke="#ffd700" stroke-width="2"/><circle cx="278" cy="150" r="10" fill="none" stroke="#ffd700" stroke-width="2"/>`,
+                drop: `<line x1="125" y1="145" x2="125" y2="165" stroke="#ffd700" stroke-width="2"/><circle cx="125" cy="170" r="6" fill="#ffd700"/><line x1="275" y1="145" x2="275" y2="165" stroke="#ffd700" stroke-width="2"/><circle cx="275" cy="170" r="6" fill="#ffd700"/>`
+            };
+            if (state.earrings.style !== 'none') {
+                g.innerHTML += earringStyles[state.earrings.style] || '';
+            }
+
+            document.getElementById('characterGroup').appendChild(g);
+        }
+
+        function toggleLayer(layer) {
+            state.layers[layer] = !state.layers[layer];
+            const btn = document.querySelector(`[onclick="toggleLayer('${layer}')"] i`);
+            if (btn) {
+                btn.className = state.layers[layer] ? 'fas fa-eye' : 'fas fa-eye-slash';
+            }
+            render();
+        }
+
+        let animationFrame = null;
+        let blinkInterval = null;
+
+        function playAnimation() {
+            stopAnimation();
+            const character = document.getElementById('characterGroup');
+            let frame = 0;
+            
+            // Idle animation
+            function animate() {
+                const offset = Math.sin(frame * 0.05) * 3;
+                character.style.transform = `translateY(${offset}px)`;
+                frame++;
+                animationFrame = requestAnimationFrame(animate);
+            }
+            animate();
+
+            // Blink animation
+            blinkInterval = setInterval(() => {
+                const originalEye = state.eyes.style;
+                state.eyes.style = 'closed';
+                render();
+                setTimeout(() => {
+                    state.eyes.style = originalEye;
+                    render();
+                }, 150);
+            }, 3000);
+
+            showToast('Animation playing!');
+        }
+
+        function stopAnimation() {
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+                animationFrame = null;
+            }
+            if (blinkInterval) {
+                clearInterval(blinkInterval);
+                blinkInterval = null;
+            }
+            const character = document.getElementById('characterGroup');
+            character.style.transform = '';
+            showToast('Animation stopped');
+        }
+
+        function exportSVG() {
+            const svg = document.getElementById('characterCanvas');
+            const clone = svg.cloneNode(true);
+            clone.removeAttribute('id');
+            const svgData = new XMLSerializer().serializeToString(clone);
+            const blob = new Blob([svgData], { type: 'image/svg+xml' });
+            downloadFile(blob, 'nekolab-character.svg');
+            showToast('SVG exported successfully!');
+        }
+
+        function exportPNG() {
+            const svg = document.getElementById('characterCanvas');
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const svgData = new XMLSerializer().serializeToString(svg);
+            const img = new Image();
+            
+            canvas.width = 800;
+            canvas.height = 1000;
+            
+            img.onload = () => {
+                ctx.drawImage(img, 0, 0, 800, 1000);
+                canvas.toBlob(blob => {
+                    downloadFile(blob, 'nekolab-character.png');
+                    showToast('PNG exported (800x1000)!');
+                }, 'image/png');
+            };
+            
+            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+        }
+
+        function exportJSON() {
+            const json = JSON.stringify(state, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            downloadFile(blob, 'nekolab-preset.json');
+            showToast('Preset exported!');
+        }
+
+        function downloadFile(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function savePreset() {
+            try {
+                localStorage.setItem('nekolab-preset', JSON.stringify(state));
+                showToast('Preset saved!');
+            } catch (e) {
+                showToast('Error saving preset');
+            }
+        }
+
+        function loadPreset() {
+            try {
+                const saved = localStorage.getItem('nekolab-preset');
+                if (saved) {
+                    Object.assign(state, JSON.parse(saved));
+                    syncUIWithState();
+                    render();
+                    showToast('Preset loaded!');
+                } else {
+                    showToast('No saved preset found');
+                }
+            } catch (e) {
+                showToast('Error loading preset');
+            }
+        }
+
+        function syncUIWithState() {
+            document.getElementById('skinColor').value = state.face.skinColor;
+            document.getElementById('skinPreview').style.background = state.face.skinColor;
+            document.getElementById('eyeColor').value = state.eyes.color;
+            document.getElementById('eyePreview').style.background = state.eyes.color;
+            document.getElementById('hairColor').value = state.hair.color;
+            document.getElementById('hairPreview').style.background = state.hair.color;
+            document.getElementById('topColor').value = state.top.color;
+            document.getElementById('topPreview').style.background = state.top.color;
+            document.getElementById('bottomColor').value = state.bottom.color;
+            document.getElementById('bottomPreview').style.background = state.bottom.color;
+            document.getElementById('shoeColor').value = state.shoes.color;
+            document.getElementById('shoePreview').style.background = state.shoes.color;
+            document.getElementById('bgColor1').value = state.background.color1;
+            document.getElementById('bgPreview1').style.background = state.background.color1;
+            document.getElementById('bgColor2').value = state.background.color2;
+            document.getElementById('bgPreview2').style.background = state.background.color2;
+        }
+
+        function randomize() {
+            const randomFrom = arr => arr[Math.floor(Math.random() * arr.length)];
+            const randomColor = () => '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+
+            state.face.shape = randomFrom(['oval', 'round', 'square', 'heart']);
+            state.face.skinColor = randomFrom(skinColors);
+            state.eyes.style = randomFrom(['normal', 'big', 'cat', 'closed']);
+            state.eyes.color = randomFrom(eyeColors);
+            state.eyebrows.style = randomFrom(['normal', 'thick', 'thin', 'angry']);
+            state.nose.style = randomFrom(['small', 'medium', 'pointed', 'button']);
+            state.mouth.style = randomFrom(['smile', 'neutral', 'open', 'sad']);
+            state.ears.style = randomFrom(['normal', 'pointed', 'small', 'none']);
+            state.hair.style = randomFrom(['short', 'medium', 'long', 'curly', 'ponytail', 'bun', 'spiky', 'bald']);
+            state.hair.color = randomFrom(hairColors);
+            state.hair.bangs = randomFrom(['none', 'straight', 'side', 'curtain']);
+            state.top.style = randomFrom(['tshirt', 'shirt', 'hoodie', 'tank', 'sweater', 'blazer']);
+            state.top.color = randomFrom(topColors);
+            state.top.pattern = randomFrom(['none', 'stripe', 'polka', 'checker']);
+            state.bottom.style = randomFrom(['pants', 'shorts', 'skirt', 'jeans']);
+            state.bottom.color = randomColor();
+            state.shoes.style = randomFrom(['sneakers', 'boots', 'sandals', 'heels']);
+            state.shoes.color = randomColor();
+            state.headwear.style = randomFrom(['none', 'none', 'cap', 'beanie', 'bow', 'headband']);
+            state.headwear.color = randomColor();
+            state.eyewear.style = randomFrom(['none', 'none', 'glasses', 'sunglasses', 'round']);
+            state.earrings.style = randomFrom(['none', 'none', 'stud', 'hoop', 'drop']);
+
+            syncUIWithState();
+            render();
+            showToast('Character randomized!');
+        }
+
+        function resetCharacter() {
+            Object.assign(state, {
+                face: { shape: 'oval', skinColor: '#ffd5b5' },
+                eyes: { style: 'normal', color: '#4a3728' },
+                eyebrows: { style: 'normal' },
+                nose: { style: 'small' },
+                mouth: { style: 'smile' },
+                ears: { style: 'normal' },
+                hair: { style: 'short', color: '#2c1810', bangs: 'none' },
+                top: { style: 'tshirt', color: '#3b82f6', pattern: 'none' },
+                bottom: { style: 'pants', color: '#1e3a5f' },
+                shoes: { style: 'sneakers', color: '#333333' },
+                headwear: { style: 'none', color: '#e91e63' },
+                eyewear: { style: 'none', color: '#333333' },
+                earrings: { style: 'none' },
+                pose: 'standing',
+                background: { style: 'gradient', color1: '#e0f2fe', color2: '#bae6fd' },
+                layers: { hair: true, head: true, body: true, accessories: true }
+            });
+            syncUIWithState();
+            render();
+            showToast('Character reset!');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'custom-toast';
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        function showMobilePanel(panel) {
+            const left = document.getElementById('leftPanel');
+            const right = document.getElementById('rightPanel');
+            const canvas = document.querySelector('.canvas-container');
+            
+            document.querySelectorAll('.mobile-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.closest('.tab-btn').classList.add('active');
+            
+            left.classList.remove('mobile-active');
+            right.classList.remove('mobile-active');
+            canvas.style.display = 'none';
+            
+            if (panel === 'left') {
+                left.classList.add('mobile-active');
+            } else if (panel === 'right') {
+                right.classList.add('mobile-active');
+            } else {
+                canvas.style.display = 'flex';
+            }
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const logoImg = document.getElementById('navLogo');
+                    logoImg.src = e.target.result;
+                    // Save to localStorage
+                    try {
+                        localStorage.setItem('nekolab-logo', e.target.result);
+                        showToast('Logo berhasil diupload!');
+                    } catch(err) {
+                        showToast('Logo ditampilkan (tidak tersimpan)');
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function loadSavedLogo() {
+            try {
+                const savedLogo = localStorage.getItem('nekolab-logo');
+                if (savedLogo) {
+                    document.getElementById('navLogo').src = savedLogo;
+                }
+            } catch(e) {}
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initPresets();
+            initTabs();
+            initOptions();
+            initColorPickers();
+            render();
+            loadSavedLogo();
+            
+            // Try to load saved preset
+            const saved = localStorage.getItem('nekolab-preset');
+            if (saved) {
+                try {
+                    Object.assign(state, JSON.parse(saved));
+                    syncUIWithState();
+                    render();
+                } catch(e) {}
+            }
+        });
+    </script>
+</body>
+</html>
